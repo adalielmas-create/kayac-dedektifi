@@ -1,0 +1,1492 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Kayaç Dedektifi – 3. Sınıf Fen Bilimleri Simülasyonu</title>
+  <style>
+    :root {
+      --bg-cream: #fdf8ee;
+      --bg-sand: #f4ead5;
+      --primary: #d97706;
+      --primary-dark: #b45309;
+      --secondary: #0f766e;
+      --secondary-light: #ccfbf1;
+      --accent: #2563eb;
+      --text-main: #292524;
+      --text-muted: #57534e;
+      --card-bg: #ffffff;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --hint: #d97706;
+      --hint-bg: #fef3c7;
+      --border: #e7e5e4;
+      --shadow: 0 6px 16px rgba(41, 37, 36, 0.08);
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(180deg, var(--bg-cream) 0%, var(--bg-sand) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Üst Bilgi Çubuğu */
+    header {
+      background: #292524;
+      color: #fff;
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      background: var(--primary);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      box-shadow: inset 0 -2px 0 rgba(0,0,0,0.2);
+    }
+
+    .hud {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .badge-pill {
+      background: #44403c;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .score-pill {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-restart {
+      background: #ef4444;
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: transform 0.1s, background 0.2s;
+    }
+
+    .btn-restart:active {
+      transform: scale(0.95);
+    }
+
+    /* Görev İlerleme Çubuğu */
+    .progress-wrapper {
+      background: #fff;
+      padding: 12px 18px;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .steps-bar {
+      max-width: 960px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .step-item {
+      background: #f5f5f4;
+      border: 2px solid #d6d3d1;
+      border-radius: 12px;
+      padding: 8px 6px;
+      text-align: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .step-item.active {
+      background: #fef3c7;
+      border-color: var(--primary);
+      color: var(--primary-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 3px 8px rgba(217, 119, 6, 0.2);
+    }
+
+    .step-item.completed {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: #15803d;
+    }
+
+    /* Ana Konteyner */
+    main {
+      max-width: 980px;
+      width: 100%;
+      margin: 16px auto 32px;
+      padding: 0 16px;
+      flex: 1;
+    }
+
+    .panel {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      border: 2px solid var(--border);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      border-bottom: 2px dashed var(--border);
+      padding-bottom: 12px;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 1.35rem;
+      color: var(--secondary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .instruction-box {
+      background: #eff6ff;
+      border-left: 5px solid var(--accent);
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 1.05rem;
+      line-height: 1.45;
+      margin-bottom: 18px;
+      color: #1e3a8a;
+      font-weight: 600;
+    }
+
+    /* İnceleme Laboratuvarı Kartları */
+    .rock-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .rock-card {
+      background: #fafaf9;
+      border: 3px solid #e7e5e4;
+      border-radius: 16px;
+      padding: 14px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+    }
+
+    .rock-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--primary);
+    }
+
+    .rock-card.selected {
+      background: #fef3c7;
+      border-color: var(--primary);
+      box-shadow: 0 6px 14px rgba(217, 119, 6, 0.25);
+    }
+
+    .rock-card.inspected::after {
+      content: "🔍 İncelendi";
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: var(--secondary);
+      color: #fff;
+      font-size: 0.7rem;
+      padding: 2px 7px;
+      border-radius: 8px;
+      font-weight: 700;
+    }
+
+    .rock-svg-box {
+      width: 124px;
+      height: 106px;
+      margin: 0 auto 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.22));
+    }
+
+    .rock-name {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    /* Dedektif Büyüteç İpucu Kartı */
+    .clue-inspector {
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      border: 2px solid #f59e0b;
+      border-radius: 16px;
+      padding: 18px;
+      display: grid;
+      grid-template-columns: 150px 1fr;
+      gap: 18px;
+      align-items: center;
+    }
+
+    @media (max-width: 600px) {
+      .clue-inspector {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+      .clue-inspector .rock-svg-box {
+        margin: 0 auto;
+      }
+    }
+
+    .clue-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    @media (max-width: 600px) {
+      .clue-tags {
+        justify-content: center;
+      }
+    }
+
+    .tag {
+      background: #fff;
+      border: 1.5px solid #d97706;
+      color: #92400e;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    /* Büyük Dokunmatik Butonlar */
+    .btn-primary {
+      background: var(--secondary);
+      color: #fff;
+      border: none;
+      padding: 14px 24px;
+      border-radius: 14px;
+      font-size: 1.1rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #0f524c;
+      transition: transform 0.1s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #0f524c;
+    }
+
+    .btn-next {
+      background: var(--primary);
+      box-shadow: 0 4px 0 var(--primary-dark);
+      margin-top: 14px;
+    }
+
+    .btn-next:active {
+      box-shadow: 0 1px 0 var(--primary-dark);
+    }
+
+    /* Görev İçi Seçenek Butonları */
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .option-btn {
+      background: #f8fafc;
+      border: 3px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 16px 14px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 68px;
+    }
+
+    .option-btn:hover {
+      border-color: var(--accent);
+      background: #eff6ff;
+    }
+
+    .option-btn:active {
+      transform: scale(0.97);
+    }
+
+    .option-btn.correct {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: #14532d;
+    }
+
+    .option-btn.wrong-shake {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      animation: shake 0.35s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    /* Geri Bildirim Kutusu */
+    .feedback-box {
+      margin-top: 16px;
+      padding: 14px 18px;
+      border-radius: 14px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: none;
+      align-items: center;
+      gap: 12px;
+      line-height: 1.4;
+    }
+
+    .feedback-box.show {
+      display: flex;
+    }
+
+    .feedback-box.success {
+      background: var(--success-bg);
+      border: 2px solid var(--success);
+      color: #14532d;
+    }
+
+    .feedback-box.hint {
+      background: var(--hint-bg);
+      border: 2px solid var(--hint);
+      color: #78350f;
+    }
+
+    /* Eşleştirme & Gruplama Alanları (Görev 3 & 4) */
+    .match-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 650px) {
+      .match-container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .match-col-title {
+      font-weight: 800;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .match-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .match-card {
+      background: #fff;
+      border: 3px solid #d6d3d1;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: all 0.15s;
+    }
+
+    .match-card.selected {
+      border-color: var(--accent);
+      background: #dbeafe;
+      transform: scale(1.02);
+    }
+
+    .match-card.matched {
+      border-color: var(--success);
+      background: var(--success-bg);
+      color: #14532d;
+      cursor: default;
+      opacity: 0.9;
+    }
+
+    /* Görev 4: Gruplama Kutuları */
+    .buckets-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .bucket-box {
+      background: #f8fafc;
+      border: 3px dashed #94a3b8;
+      border-radius: 16px;
+      padding: 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      min-height: 150px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .bucket-box:hover {
+      border-color: var(--primary);
+      background: #fffbeb;
+    }
+
+    .bucket-items {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .mini-chip {
+      background: var(--success);
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    /* Final Rozet Ekranı */
+    .certificate {
+      text-align: center;
+      background: radial-gradient(circle at top, #fffbeb 0%, #fef3c7 100%);
+      border: 4px solid #f59e0b;
+      border-radius: 22px;
+      padding: 28px 20px;
+      position: relative;
+    }
+
+    .badge-medal {
+      width: 130px;
+      height: 130px;
+      margin: 0 auto 14px;
+      animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.3); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .summary-list {
+      max-width: 480px;
+      margin: 18px auto;
+      text-align: left;
+      background: #fff;
+      padding: 16px 20px;
+      border-radius: 14px;
+      border: 2px solid #fde68a;
+    }
+
+    .summary-list li {
+      margin-bottom: 8px;
+      font-weight: 700;
+      color: #15803d;
+      font-size: 1rem;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Üst Başlık ve Puan Çubuğu -->
+  <header>
+    <div class="brand">
+      <div class="brand-icon">🔍</div>
+      <span>Kayaç Dedektifi</span>
+    </div>
+    <div class="hud">
+      <div class="badge-pill">🪨 Keşfedilen: <span id="inspected-count">1</span>/5</div>
+      <div class="badge-pill score-pill">⭐ Puan: <span id="score-display">0</span></div>
+      <button class="btn-restart" onclick="restartSimulation()" title="Baştan Başla">🔄 Yeniden Başla</button>
+    </div>
+  </header>
+
+  <!-- İlerleme Adımları -->
+  <div class="progress-wrapper">
+    <div class="steps-bar">
+      <div class="step-item active" id="nav-0" onclick="goToStage(0)">
+        <span>🔬 İnceleme</span>
+        <small>Laboratuvar</small>
+      </div>
+      <div class="step-item" id="nav-1" onclick="goToStage(1)">
+        <span>1️⃣ Görev 1</span>
+        <small>Kayaçları Tanı</small>
+      </div>
+      <div class="step-item" id="nav-2" onclick="goToStage(2)">
+        <span>2️⃣ Görev 2</span>
+        <small>Özellik Avcısı</small>
+      </div>
+      <div class="step-item" id="nav-3" onclick="goToStage(3)">
+        <span>3️⃣ Görev 3</span>
+        <small>Nerede Kullanılır?</small>
+      </div>
+      <div class="step-item" id="nav-4" onclick="goToStage(4)">
+        <span>4️⃣ Görev 4</span>
+        <small>Dedektif Sınavı</small>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <!-- AŞAMA 0: KAYAÇ İNCELEME LABORATUVARI -->
+    <section id="stage-0" class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">🔬 Dedektif Laboratuvarı: Kayaçları İncele</h2>
+        <span style="font-weight:700; color:#b45309;">İpucu: Her kayaca dokun!</span>
+      </div>
+      <div class="instruction-box">
+        Merhaba Kayaç Dedektifi! Görevlere başlamadan önce aşağıdaki <strong>5 kayaç örneğine tek tek dokun</strong>. Renklerini, sertliklerini, dokularını ve nerede kullanıldıklarını büyütecinle incele!
+      </div>
+
+      <div class="rock-grid" id="lab-rock-grid"></div>
+
+      <div class="clue-inspector" id="clue-inspector">
+        <div class="rock-svg-box" id="inspector-svg" style="width:140px; height:120px;"></div>
+        <div>
+          <h3 id="inspector-name" style="margin:0 0 6px; font-size:1.35rem; color:#92400e;">Mermer</h3>
+          <p id="inspector-desc" style="margin:0 0 8px; font-size:1.05rem; line-height:1.45;"></p>
+          <div class="clue-tags" id="inspector-tags"></div>
+          <p id="inspector-use" style="margin:6px 0 0; font-weight:700; color:#0f766e;"></p>
+        </div>
+      </div>
+
+      <div style="text-align:right; margin-top:18px;">
+        <button class="btn-primary" onclick="goToStage(1)">1. Göreve Geç ➡️</button>
+      </div>
+    </section>
+
+    <!-- GÖREV 1: KAYAÇLARI TANI -->
+    <section id="stage-1" class="panel hidden">
+      <div class="panel-header">
+        <h2 class="panel-title">1️⃣ Görev 1: Kayaçları Tanı</h2>
+        <span class="badge-pill" style="background:#e0f2fe; color:#0369a1;">Soru <span id="q1-num">1</span> / 4</span>
+      </div>
+      <div class="instruction-box">
+        Dedektif büyütecindeki kayaç örneğine dikkatlice bak! Rengine ve dokusuna göre bu kayacın adını bul.
+      </div>
+
+      <div style="text-align:center; background:#fafaf9; border:2px solid #e7e5e4; border-radius:16px; padding:16px;">
+        <div class="rock-svg-box" id="q1-svg" style="width:160px; height:135px;"></div>
+        <p id="q1-prompt" style="font-size:1.1rem; font-weight:700; margin:8px 0 0; color:#44403c;"></p>
+      </div>
+
+      <div class="options-grid" id="q1-options"></div>
+      <div class="feedback-box" id="q1-feedback"></div>
+    </section>
+
+    <!-- GÖREV 2: ÖZELLİK AVCISI -->
+    <section id="stage-2" class="panel hidden">
+      <div class="panel-header">
+        <h2 class="panel-title">2️⃣ Görev 2: Özellik Avcısı</h2>
+        <span class="badge-pill" style="background:#fef3c7; color:#b45309;">İpucu <span id="q2-num">1</span> / 4</span>
+      </div>
+      <div class="instruction-box">
+        Dedektif not defterindeki ipuçlarını oku! Bahsedilen özelliklere sahip kayaç hangisidir?
+      </div>
+
+      <div style="background:#fffbeb; border:2px solid #f59e0b; border-radius:16px; padding:18px; text-align:center;">
+        <div style="font-size:2rem; margin-bottom:6px;">🕵️‍♂️📋</div>
+        <p id="q2-clue" style="font-size:1.2rem; font-weight:800; color:#78350f; margin:0;"></p>
+      </div>
+
+      <div class="options-grid" id="q2-options"></div>
+      <div class="feedback-box" id="q2-feedback"></div>
+    </section>
+
+    <!-- GÖREV 3: NEREDE KULLANILIR? -->
+    <section id="stage-3" class="panel hidden">
+      <div class="panel-header">
+        <h2 class="panel-title">3️⃣ Görev 3: Nerede Kullanılır?</h2>
+        <span class="badge-pill" style="background:#dcfce7; color:#15803d;">Eşleşen: <span id="q3-matched">0</span> / 4</span>
+      </div>
+      <div class="instruction-box">
+        Önce soldan bir <strong>kayaç</strong> seç, sonra sağdan onun <strong>kullanım alanına</strong> dokunarak eşleştir!
+      </div>
+
+      <div class="match-container">
+        <div>
+          <div class="match-col-title">🪨 Kayaç Örnekleri</div>
+          <div class="match-list" id="q3-rocks"></div>
+        </div>
+        <div>
+          <div class="match-col-title">🏗️ Kullanım Alanları</div>
+          <div class="match-list" id="q3-uses"></div>
+        </div>
+      </div>
+
+      <div class="feedback-box" id="q3-feedback"></div>
+    </section>
+
+    <!-- GÖREV 4: KAYAÇ DEDEKTİFİNİN SINAVI -->
+    <section id="stage-4" class="panel hidden">
+      <div class="panel-header">
+        <h2 class="panel-title">4️⃣ Görev 4: Kayaç Dedektifinin Sınavı</h2>
+        <span class="badge-pill" style="background:#ede9fe; color:#5b21b6;">Sınıflandırılan: <span id="q4-done">0</span> / 4</span>
+      </div>
+      <div class="instruction-box">
+        Son sınav vakti! Ortadaki kayaç kartını incele ve aşağıdaki <strong>doğru özellik/kullanım grubu</strong> kutusuna dokunarak yerleştir.
+      </div>
+
+      <div id="q4-active-card" style="background:#eff6ff; border:3px solid #3b82f6; border-radius:16px; padding:16px; max-width:340px; margin:0 auto; text-align:center;">
+        <div class="rock-svg-box" id="q4-svg" style="width:124px; height:104px;"></div>
+        <div id="q4-rock-title" style="font-size:1.25rem; font-weight:800; color:#1e3a8a; margin-top:4px;"></div>
+        <div style="font-size:0.9rem; color:#3b82f6; font-weight:700;">Bu kayacı aşağıdaki uygun gruba gönder 👇</div>
+      </div>
+
+      <div class="buckets-grid" id="q4-buckets"></div>
+      <div class="feedback-box" id="q4-feedback"></div>
+    </section>
+
+    <!-- FİNAL EKRANI: KAYAÇ DEDEKTİFİ ROZETİ -->
+    <section id="stage-5" class="panel hidden">
+      <div class="certificate">
+        <div class="badge-medal">
+          <svg viewBox="0 0 140 140" width="130" height="130">
+            <polygon points="45,95 30,135 55,122 65,138 70,100" fill="#dc2626"/>
+            <polygon points="95,95 110,135 85,122 75,138 70,100" fill="#b91c1c"/>
+            <circle cx="70" cy="62" r="50" fill="#f59e0b" stroke="#b45309" stroke-width="5"/>
+            <circle cx="70" cy="62" r="40" fill="#fef3c7" stroke="#d97706" stroke-width="2" stroke-dasharray="4 3"/>
+            <text x="70" y="56" text-anchor="middle" font-size="30">🔍</text>
+            <text x="70" y="78" text-anchor="middle" font-size="11" font-weight="bold" fill="#92400e">KAYAÇ</text>
+            <text x="70" y="90" text-anchor="middle" font-size="10" font-weight="bold" fill="#92400e">DEDEKTİFİ</text>
+          </svg>
+        </div>
+        <h2 style="margin:0; font-size:1.7rem; color:#92400e;">Tebrikler Kayaç Dedektifi! 🎉</h2>
+        <p style="font-size:1.1rem; color:#44403c; font-weight:600; margin:8px 0;">
+          Tüm görevleri başarıyla tamamladın ve <strong>Kayaç Dedektifi Rozeti</strong> kazandın!
+        </p>
+
+        <div style="display:inline-block; background:#16a34a; color:#fff; padding:10px 24px; border-radius:999px; font-size:1.3rem; font-weight:800; margin:6px 0;">
+          🏆 Toplam Puanın: <span id="final-score">0</span>
+        </div>
+
+        <div class="summary-list">
+          <div style="font-weight:800; color:#292524; margin-bottom:8px;">✅ Tamamlanan Dedektif Görevleri:</div>
+          <ul style="margin:0; padding-left:20px;">
+            <li>Görev 1: Kayaçları Görünüşünden Tanıma</li>
+            <li>Görev 2: Renk, Sertlik ve Doku İpuçlarını Çözme</li>
+            <li>Görev 3: Kayaçları Kullanım Alanlarıyla Eşleştirme</li>
+            <li>Görev 4: Kayaç Dedektifliği Sınıflandırma Sınavı</li>
+          </ul>
+        </div>
+
+        <button class="btn-primary" onclick="restartSimulation()" style="margin-top:10px;">🔄 Oyunu Yeniden Oyna</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Gerçekçi Doku, Işık-Gölge ve Morfolojik SVG Kayaç Veritabanı
+    const ROCKS = {
+      mermer: {
+        id: 'mermer',
+        name: 'Mermer',
+        color: 'Beyaz ve gri damarlı',
+        hardness: 'Çok sert ve parlak',
+        texture: 'Pürüzsüz, cilalanabilir',
+        desc: 'Beyaz zemin üzerinde kıvrımlı gri-mavimsi damarları vardır. Cilalandığında yumuşak bir ışık yansıması verir.',
+        use: 'Kullanım Alanı: Mutfak tezgâhları, banyolar, heykeller ve merdiven basamakları.',
+        svg: `
+          <svg viewBox="0 0 140 120" width="100%" height="100%">
+            <defs>
+              <radialGradient id="marbleGrad" cx="35%" cy="28%" r="72%">
+                <stop offset="0%" stop-color="#ffffff"/>
+                <stop offset="52%" stop-color="#f1f5f9"/>
+                <stop offset="85%" stop-color="#cbd5e1"/>
+                <stop offset="100%" stop-color="#94a3b8"/>
+              </radialGradient>
+              <clipPath id="marbleClip">
+                <path d="M24,78 C16,58 22,30 44,20 C68,10 104,16 118,40 C128,58 120,84 98,96 C74,108 36,102 24,78 Z"/>
+              </clipPath>
+            </defs>
+            <g clip-path="url(#marbleClip)">
+              <rect x="10" y="10" width="120" height="100" fill="url(#marbleGrad)"/>
+              <path d="M18,34 C42,44 58,24 84,38 C102,48 114,34 128,42" fill="none" stroke="#64748b" stroke-width="3.2" opacity="0.55" stroke-linecap="round"/>
+              <path d="M22,52 C48,40 66,68 94,54 C108,47 118,58 126,56" fill="none" stroke="#475569" stroke-width="2" opacity="0.45" stroke-linecap="round"/>
+              <path d="M30,78 C54,66 72,88 102,72 C112,67 120,76 125,74" fill="none" stroke="#64748b" stroke-width="4" opacity="0.38" stroke-linecap="round"/>
+              <path d="M52,15 C46,38 64,62 56,98" fill="none" stroke="#94a3b8" stroke-width="1.6" opacity="0.4"/>
+              <ellipse cx="48" cy="30" rx="18" ry="8" transform="rotate(-18 48 30)" fill="#ffffff" opacity="0.65"/>
+            </g>
+            <path d="M24,78 C16,58 22,30 44,20 C68,10 104,16 118,40 C128,58 120,84 98,96 C74,108 36,102 24,78 Z" fill="none" stroke="#475569" stroke-width="2.2" stroke-linejoin="round"/>
+          </svg>`
+      },
+      granit: {
+        id: 'granit',
+        name: 'Granit',
+        color: 'Pembe, gri ve siyah benekli',
+        hardness: 'Aşırı sert ve dayanıklı',
+        texture: 'Kristal tanecikli ve pürüzlü',
+        desc: 'Kırık yüzeyinde pembe feldispat, saydam-gri kuvars ve siyah biyotit tanecikleri net biçimde seçilir.',
+        use: 'Kullanım Alanı: Kaldırım taşları, bina dış cepheleri, sağlam mutfak tezgâhları ve köprüler.',
+        svg: `
+          <svg viewBox="0 0 140 120" width="100%" height="100%">
+            <defs>
+              <linearGradient id="graniteBase" x1="15%" y1="10%" x2="85%" y2="90%">
+                <stop offset="0%" stop-color="#e5d5d0"/>
+                <stop offset="55%" stop-color="#c7b8b3"/>
+                <stop offset="100%" stop-color="#8c7d78"/>
+              </linearGradient>
+              <clipPath id="graniteClip">
+                <polygon points="28,86 18,62 25,35 46,18 76,14 105,24 122,48 116,78 94,98 60,104 36,96"/>
+              </clipPath>
+            </defs>
+            <g clip-path="url(#graniteClip)">
+              <rect x="12" y="10" width="116" height="100" fill="url(#graniteBase)"/>
+              <!-- Pembe feldispat kristalleri -->
+              <polygon points="34,30 48,26 52,38 38,44" fill="#e08e8b" stroke="#9f5653" stroke-width="1"/>
+              <polygon points="74,24 92,22 90,36 76,38" fill="#d97b77" stroke="#9f5653" stroke-width="1"/>
+              <polygon points="56,56 74,52 78,66 58,70" fill="#e59894" stroke="#9f5653" stroke-width="1"/>
+              <polygon points="88,68 104,64 102,80 86,78" fill="#d4726e" stroke="#9f5653" stroke-width="1"/>
+              <polygon points="32,68 46,66 44,80 30,78" fill="#df8884" stroke="#9f5653" stroke-width="1"/>
+              <!-- Siyah biyotit taneleri -->
+              <polygon points="52,28 62,26 60,36 50,35" fill="#292524"/>
+              <polygon points="94,38 106,36 104,48 92,46" fill="#1c1917"/>
+              <polygon points="42,48 54,46 52,56 40,55" fill="#292524"/>
+              <polygon points="76,40 88,42 84,52 74,50" fill="#1c1917"/>
+              <polygon points="64,74 78,72 74,86 62,84" fill="#292524"/>
+              <polygon points="46,84 58,82 56,94 44,92" fill="#1c1917"/>
+              <polygon points="82,84 94,82 90,94 80,92" fill="#292524"/>
+              <!-- Beyaz/gri kuvars taneleri -->
+              <polygon points="62,38 74,38 72,50 60,48" fill="#f5f5f4" stroke="#a8a29e" stroke-width="0.8"/>
+              <polygon points="26,44 38,44 36,56 24,54" fill="#fafaf9" stroke="#a8a29e" stroke-width="0.8"/>
+              <polygon points="80,54 92,56 88,66 78,64" fill="#f5f5f4" stroke="#a8a29e" stroke-width="0.8"/>
+              <polygon points="48,60 58,62 54,72 44,70" fill="#e7e5e4" stroke="#78716c" stroke-width="0.8"/>
+              <!-- Kırık yüzey gölgeleri -->
+              <line x1="25" y1="35" x2="54" y2="56" stroke="#57534e" stroke-width="1.5" opacity="0.45"/>
+              <line x1="76" y1="14" x2="74" y2="52" stroke="#57534e" stroke-width="1.5" opacity="0.4"/>
+              <line x1="56" y1="70" x2="94" y2="98" stroke="#44403c" stroke-width="1.8" opacity="0.45"/>
+              <!-- Alt ve sağ gölge -->
+              <polygon points="18,88 122,88 122,108 18,108" fill="#44403c" opacity="0.25"/>
+            </g>
+            <polygon points="28,86 18,62 25,35 46,18 76,14 105,24 122,48 116,78 94,98 60,104 36,96" fill="none" stroke="#44403c" stroke-width="2.4" stroke-linejoin="round"/>
+          </svg>`
+      },
+      kirectasi: {
+        id: 'kirectasi',
+        name: 'Kireç Taşı',
+        color: 'Açık krem ve kirli beyaz',
+        hardness: 'Orta sert (kolay şekil alır)',
+        texture: 'Mat, ince taneli ve hafif gözenekli',
+        desc: 'Parlamayan mat krem-bej tonundadır; ince kumlu dokusu ve katmanlı kırık kenarlarıyla tanınır.',
+        use: 'Kullanım Alanı: Çimento ve kireç yapımı, tebeşir üretimi ve bina duvarları.',
+        svg: `
+          <svg viewBox="0 0 140 120" width="100%" height="100%">
+            <defs>
+              <linearGradient id="limestoneGrad" x1="20%" y1="15%" x2="85%" y2="90%">
+                <stop offset="0%" stop-color="#fef9ec"/>
+                <stop offset="55%" stop-color="#f3e5c2"/>
+                <stop offset="100%" stop-color="#d4bc88"/>
+              </linearGradient>
+              <clipPath id="limestoneClip">
+                <path d="M22,82 L19,54 L32,28 L58,18 L92,20 L115,36 L121,66 L112,90 L78,100 L42,98 Z"/>
+              </clipPath>
+            </defs>
+            <g clip-path="url(#limestoneClip)">
+              <rect x="15" y="14" width="110" height="90" fill="url(#limestoneGrad)"/>
+              <!-- İnce tortul tabaka izleri -->
+              <path d="M18,42 Q60,38 120,45" fill="none" stroke="#c7ad78" stroke-width="2" opacity="0.5"/>
+              <path d="M20,64 Q72,68 122,60" fill="none" stroke="#b89b62" stroke-width="2.2" opacity="0.45"/>
+              <path d="M22,82 Q65,78 118,84" fill="none" stroke="#a6884e" stroke-width="2" opacity="0.4"/>
+              <!-- Mat ince tanecikler ve minik oyuklar -->
+              <circle cx="38" cy="34" r="1.6" fill="#b4975a" opacity="0.6"/>
+              <circle cx="56" cy="28" r="1.2" fill="#9c7e44" opacity="0.5"/>
+              <circle cx="84" cy="32" r="1.8" fill="#b4975a" opacity="0.55"/>
+              <circle cx="102" cy="48" r="1.5" fill="#9c7e44" opacity="0.5"/>
+              <circle cx="44" cy="54" r="2" fill="#a6884e" opacity="0.6"/>
+              <circle cx="72" cy="52" r="1.4" fill="#8c703a" opacity="0.5"/>
+              <circle cx="92" cy="72" r="2.2" fill="#9c7e44" opacity="0.55"/>
+              <circle cx="54" cy="76" r="1.6" fill="#a6884e" opacity="0.5"/>
+              <circle cx="34" cy="88" r="1.5" fill="#8c703a" opacity="0.5"/>
+              <circle cx="78" cy="88" r="1.8" fill="#9c7e44" opacity="0.5"/>
+              <!-- Alt ve sağ gölge -->
+              <path d="M18,78 L122,78 L122,102 L18,102 Z" fill="#8c703a" opacity="0.18"/>
+            </g>
+            <path d="M22,82 L19,54 L32,28 L58,18 L92,20 L115,36 L121,66 L112,90 L78,100 L42,98 Z" fill="none" stroke="#8c703a" stroke-width="2.2" stroke-linejoin="round"/>
+          </svg>`
+      },
+      sungertasi: {
+        id: 'sungertasi',
+        name: 'Sünger Taşı (Pomza)',
+        color: 'Açık kül grisi',
+        hardness: 'Hafif ve çok gözenekli',
+        texture: 'Delikli, pürüzlü ve süngerimsi',
+        desc: 'Yüzeyi irili ufaklı gözeneklerle doludur; bu hava boşlukları kayacı çok hafif ve pürüzlü yapar.',
+        use: 'Kullanım Alanı: Temizlik ve bakım taşları (topuk taşı), hafif yapı malzemeleri.',
+        svg: `
+          <svg viewBox="0 0 140 120" width="100%" height="100%">
+            <defs>
+              <radialGradient id="pumiceGrad" cx="35%" cy="28%" r="72%">
+                <stop offset="0%" stop-color="#e2e8f0"/>
+                <stop offset="55%" stop-color="#cbd5e1"/>
+                <stop offset="100%" stop-color="#64748b"/>
+              </radialGradient>
+              <clipPath id="pumiceClip">
+                <path d="M26,76 C16,60 20,34 42,22 C66,10 100,14 116,34 C128,50 124,78 104,92 C82,106 42,102 26,76 Z"/>
+              </clipPath>
+            </defs>
+            <g clip-path="url(#pumiceClip)">
+              <rect x="14" y="10" width="112" height="98" fill="url(#pumiceGrad)"/>
+              <!-- Gözenekler (koyu iç gölge + alt ışık kenarı) -->
+              <ellipse cx="42" cy="34" rx="5.5" ry="4" fill="#334155"/>
+              <ellipse cx="42.5" cy="35" rx="4.5" ry="3" fill="#1e293b"/>
+              <path d="M37,35 Q42,39 47,35" fill="none" stroke="#f8fafc" stroke-width="1" opacity="0.7"/>
+
+              <ellipse cx="66" cy="26" rx="4" ry="3" fill="#1e293b"/>
+              <ellipse cx="88" cy="32" rx="6.5" ry="4.5" fill="#1e293b"/>
+              <path d="M82,33 Q88,38 94,33" fill="none" stroke="#f8fafc" stroke-width="1" opacity="0.7"/>
+
+              <ellipse cx="104" cy="48" rx="5" ry="3.8" fill="#1e293b"/>
+              <ellipse cx="32" cy="56" rx="4.5" ry="3.5" fill="#1e293b"/>
+
+              <ellipse cx="54" cy="48" rx="7" ry="5" fill="#1e293b"/>
+              <path d="M47,49 Q54,55 61,49" fill="none" stroke="#f8fafc" stroke-width="1.1" opacity="0.7"/>
+
+              <ellipse cx="78" cy="54" rx="5.5" ry="4" fill="#1e293b"/>
+              <ellipse cx="96" cy="68" rx="6" ry="4.5" fill="#1e293b"/>
+              <path d="M90,69 Q96,74 102,69" fill="none" stroke="#f8fafc" stroke-width="1" opacity="0.7"/>
+
+              <ellipse cx="46" cy="74" rx="6.5" ry="4.8" fill="#1e293b"/>
+              <path d="M40,75 Q46,80 52,75" fill="none" stroke="#f8fafc" stroke-width="1.1" opacity="0.7"/>
+
+              <ellipse cx="70" cy="76" rx="4.8" ry="3.5" fill="#1e293b"/>
+              <ellipse cx="62" cy="90" rx="5.5" ry="3.8" fill="#1e293b"/>
+              <ellipse cx="86" cy="88" rx="4" ry="3" fill="#1e293b"/>
+
+              <!-- Küçük gözenek serpintileri -->
+              <circle cx="58" cy="36" r="2" fill="#334155"/>
+              <circle cx="76" cy="38" r="1.8" fill="#334155"/>
+              <circle cx="38" cy="44" r="2.2" fill="#334155"/>
+              <circle cx="66" cy="62" r="2.3" fill="#334155"/>
+              <circle cx="84" cy="66" r="2" fill="#334155"/>
+              <circle cx="34" cy="70" r="1.8" fill="#334155"/>
+              <circle cx="56" cy="84" r="2" fill="#334155"/>
+              <circle cx="108" cy="62" r="2.2" fill="#334155"/>
+            </g>
+            <path d="M26,76 C16,60 20,34 42,22 C66,10 100,14 116,34 C128,50 124,78 104,92 C82,106 42,102 26,76 Z" fill="none" stroke="#475569" stroke-width="2.2"/>
+          </svg>`
+      },
+      cakiltasi: {
+        id: 'cakiltasi',
+        name: 'Çakıl Taşı',
+        color: 'Kahverengi, gri ve bej tonları',
+        hardness: 'Sert ve aşınmış',
+        texture: 'Yuvarlak hatlı ve pürüzsüz',
+        desc: 'Su akıntılarıyla köşeleri yumuşamış ve yuvarlanmış, eline aldığında pürüzsüz hissettiren doğal taş kümesidir.',
+        use: 'Kullanım Alanı: Bahçe yolları, park süslemeleri, akvaryum tabanları ve beton yapımı.',
+        svg: `
+          <svg viewBox="0 0 140 120" width="100%" height="100%">
+            <defs>
+              <radialGradient id="pebble1" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#d6cfc7"/>
+                <stop offset="65%" stop-color="#9c9288"/>
+                <stop offset="100%" stop-color="#57534e"/>
+              </radialGradient>
+              <radialGradient id="pebble2" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#edd3b4"/>
+                <stop offset="65%" stop-color="#c49a6c"/>
+                <stop offset="100%" stop-color="#785532"/>
+              </radialGradient>
+              <radialGradient id="pebble3" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#cbd5e1"/>
+                <stop offset="65%" stop-color="#78716c"/>
+                <stop offset="100%" stop-color="#44403c"/>
+              </radialGradient>
+            </defs>
+            <!-- Arka taşlar -->
+            <ellipse cx="52" cy="46" rx="22" ry="15" transform="rotate(-12 52 46)" fill="url(#pebble3)" stroke="#44403c" stroke-width="1.8"/>
+            <ellipse cx="86" cy="48" rx="20" ry="14" transform="rotate(14 86 48)" fill="url(#pebble2)" stroke="#6b4c2d" stroke-width="1.8"/>
+            <!-- Orta/ön taşlar -->
+            <ellipse cx="38" cy="74" rx="23" ry="15" transform="rotate(-8 38 74)" fill="url(#pebble2)" stroke="#6b4c2d" stroke-width="1.8"/>
+            <ellipse cx="98" cy="76" rx="22" ry="15" transform="rotate(10 98 76)" fill="url(#pebble1)" stroke="#44403c" stroke-width="1.8"/>
+            <ellipse cx="68" cy="82" rx="26" ry="17" transform="rotate(-3 68 82)" fill="url(#pebble1)" stroke="#44403c" stroke-width="2"/>
+            <!-- Hafif parlaklık yansımaları -->
+            <ellipse cx="62" cy="74" rx="9" ry="3.5" transform="rotate(-8 62 74)" fill="#ffffff" opacity="0.45"/>
+            <ellipse cx="33" cy="68" rx="8" ry="3" transform="rotate(-10 33 68)" fill="#ffffff" opacity="0.4"/>
+            <ellipse cx="93" cy="70" rx="8" ry="3" transform="rotate(8 93 70)" fill="#ffffff" opacity="0.38"/>
+          </svg>`
+      }
+    };
+
+    // Oyun Durumu
+    let state = {
+      score: 0,
+      currentStage: 0,
+      inspected: new Set(['mermer']),
+      completedStages: new Set(),
+      q1Index: 0,
+      q2Index: 0,
+      q3SelectedRock: null,
+      q3MatchedCount: 0,
+      q4Index: 0
+    };
+
+    // Görev 1 Soruları
+    const Q1_QUESTIONS = [
+      {
+        rockId: 'mermer',
+        prompt: 'Beyaz zeminli, gri damarlı ve cilalanınca parlayan bu kayaç hangisidir?',
+        options: ['mermer', 'sungertasi', 'cakiltasi'],
+        hint: 'İpucu: Mutfak tezgâhlarında ve heykellerde sıkça kullanılan parlak damarlı kayacı düşün!'
+      },
+      {
+        rockId: 'sungertasi',
+        prompt: 'Üzerinde bolca delik bulunan, süngere benzeyen hafif kayaç hangisidir?',
+        options: ['granit', 'sungertasi', 'kirectasi'],
+        hint: 'İpucu: Adını banyoda kullandığımız gözenekli süngerden alan kayaca bak!'
+      },
+      {
+        rockId: 'granit',
+        prompt: 'İçinde pembe, siyah ve beyaz tanecikler olan çok sert kayaç hangisidir?',
+        options: ['cakiltasi', 'kirectasi', 'granit'],
+        hint: 'İpucu: Kaldırım taşlarında kullanılan renkli benekli kayacı hatırladın mı?'
+      },
+      {
+        rockId: 'cakiltasi',
+        prompt: 'Suların yuvarlayıp pürüzsüzleştirdiği bu kayaç örneği hangisidir?',
+        options: ['cakiltasi', 'mermer', 'sungertasi'],
+        hint: 'İpucu: Deniz kıyılarında ve bahçe yollarında gördüğümüz yuvarlak taşlar hangisidir?'
+      }
+    ];
+
+    // Görev 2 Soruları
+    const Q2_QUESTIONS = [
+      {
+        clue: '“Ben çok sert ve benekliyim! Kolay kolay çizilmem, beni kaldırımlarda ve sağlam binalarda kullanırlar.”',
+        answer: 'granit',
+        options: ['granit', 'kirectasi', 'sungertasi'],
+        hint: 'İpucu: Siyah, beyaz ve pembe tanecikleri olan en dayanıklı kayacı seçmelisin.'
+      },
+      {
+        clue: '“Rengim açık krem ve matım. Çok sert değilim, kolay şekil alırım. Benden çimento ve tebeşir yaparlar.”',
+        answer: 'kirectasi',
+        options: ['mermer', 'kirectasi', 'cakiltasi'],
+        hint: 'İpucu: Adında "kireç" kelimesi geçen, açık renkli ve mat kayacı ara!'
+      },
+      {
+        clue: '“Üzerimde minicik hava delikleri var. Çok hafifim ve pürüzlü bir dokuya sahibim.”',
+        answer: 'sungertasi',
+        options: ['sungertasi', 'mermer', 'granit'],
+        hint: 'İpucu: Sünger gibi gözenekli ve hafif olan kayaç hangisiydi?'
+      },
+      {
+        clue: '“Cilalandığımda ayna gibi parlarım. Beyazım ve üzerimde gri damarlarım vardır.”',
+        answer: 'mermer',
+        options: ['cakiltasi', 'granit', 'mermer'],
+        hint: 'İpucu: Heykel yapımında ve banyolarda kullanılan damarlı kayacı düşün.'
+      }
+    ];
+
+    // Görev 3 Eşleştirme Verisi
+    const Q3_PAIRS = [
+      { id: 'mermer', rockName: 'Mermer', useText: '🏛️ Heykel, banyo ve mutfak tezgâhı yapımı' },
+      { id: 'granit', rockName: 'Granit', useText: '🛣️ Sağlam kaldırım taşları ve köprü yapımı' },
+      { id: 'kirectasi', rockName: 'Kireç Taşı', useText: '🧱 Çimento, kireç ve okul tebeşiri üretimi' },
+      { id: 'cakiltasi', rockName: 'Çakıl Taşı', useText: '🌿 Bahçe yolları ve akvaryum süslemesi' }
+    ];
+
+    // Görev 4 Sınıflandırma Verisi
+    const Q4_ITEMS = [
+      {
+        rockId: 'sungertasi',
+        targetBucket: 'gozenekli',
+        hint: 'İpucu: Üzerindeki deliklere dikkat et! Hangi kutuda gözenekli ve hafif yazıyor?'
+      },
+      {
+        rockId: 'granit',
+        targetBucket: 'sert_yapi',
+        hint: 'İpucu: Granit çok serttir ve kaldırım/bina yapımında kullanılır.'
+      },
+      {
+        rockId: 'kirectasi',
+        targetBucket: 'cimento',
+        hint: 'İpucu: Kireç taşı tebeşir ve çimento üretiminde kullanılır!'
+      },
+      {
+        rockId: 'mermer',
+        targetBucket: 'parlak_sus',
+        hint: 'İpucu: Mermer cilalanıp parlatılır, heykel ve tezgâhlarda kullanılır.'
+      }
+    ];
+
+    const Q4_BUCKETS = [
+      { id: 'sert_yapi', title: '🏗️ Çok Sert ve Dayanıklı Yapı Taşı', desc: 'Kaldırım ve bina yapımında kullanılır.' },
+      { id: 'parlak_sus', title: '✨ Parlak ve Damarlı Süs/Tezgâh Taşı', desc: 'Heykel ve mutfak tezgâhlarında kullanılır.' },
+      { id: 'gozenekli', title: '🧽 Gözenekli ve Hafif Kayaç', desc: 'Delikli yapısı vardır, bakım taşı olur.' },
+      { id: 'cimento', title: '🖍️ Mat ve Kolay İşlenen Kayaç', desc: 'Çimento ve tebeşir yapımında kullanılır.' }
+    ];
+
+    // Başlangıç Kurulumu
+    function init() {
+      renderLab();
+      selectLabRock('mermer');
+      renderQ1();
+      renderQ2();
+      renderQ3();
+      renderQ4();
+      updateHUD();
+    }
+
+    function updateHUD() {
+      document.getElementById('score-display').textContent = state.score;
+      document.getElementById('inspected-count').textContent = state.inspected.size;
+
+      for (let i = 0; i < 5; i++) {
+        const nav = document.getElementById(`nav-${i}`);
+        nav.classList.remove('active', 'completed');
+        if (state.completedStages.has(i)) {
+          nav.classList.add('completed');
+        }
+        if (state.currentStage === i) {
+          nav.classList.add('active');
+        }
+      }
+    }
+
+    function goToStage(stageNum) {
+      state.currentStage = stageNum;
+      for (let i = 0; i <= 5; i++) {
+        document.getElementById(`stage-${i}`).classList.add('hidden');
+      }
+      document.getElementById(`stage-${stageNum}`).classList.remove('hidden');
+      if (stageNum === 5) {
+        document.getElementById('final-score').textContent = state.score;
+      }
+      updateHUD();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // AŞAMA 0: Laboratuvar
+    function renderLab() {
+      const grid = document.getElementById('lab-rock-grid');
+      grid.innerHTML = '';
+      Object.values(ROCKS).forEach(rock => {
+        const card = document.createElement('div');
+        card.className = 'rock-card' + (state.inspected.has(rock.id) ? ' inspected' : '');
+        card.id = `lab-card-${rock.id}`;
+        card.onclick = () => selectLabRock(rock.id);
+        card.innerHTML = `
+          <div class="rock-svg-box">${rock.svg}</div>
+          <div class="rock-name">${rock.name}</div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function selectLabRock(rockId) {
+      const rock = ROCKS[rockId];
+      if (!state.inspected.has(rockId)) {
+        state.inspected.add(rockId);
+        state.score += 5;
+      }
+      if (state.inspected.size === 5) {
+        state.completedStages.add(0);
+      }
+
+      document.querySelectorAll('.rock-card').forEach(c => c.classList.remove('selected'));
+      const activeCard = document.getElementById(`lab-card-${rockId}`);
+      if (activeCard) {
+        activeCard.classList.add('selected', 'inspected');
+      }
+
+      document.getElementById('inspector-svg').innerHTML = rock.svg;
+      document.getElementById('inspector-name').textContent = `🔍 ${rock.name}`;
+      document.getElementById('inspector-desc').textContent = rock.desc;
+      document.getElementById('inspector-tags').innerHTML = `
+        <span class="tag">🎨 Renk: ${rock.color}</span>
+        <span class="tag">💪 Sertlik: ${rock.hardness}</span>
+        <span class="tag">✋ Doku: ${rock.texture}</span>
+      `;
+      document.getElementById('inspector-use').textContent = `📌 ${rock.use}`;
+      updateHUD();
+    }
+
+    // GÖREV 1: Kayaçları Tanı
+    function renderQ1() {
+      const q = Q1_QUESTIONS[state.q1Index];
+      const rock = ROCKS[q.rockId];
+      document.getElementById('q1-num').textContent = state.q1Index + 1;
+      document.getElementById('q1-svg').innerHTML = rock.svg;
+      document.getElementById('q1-prompt').textContent = q.prompt;
+
+      const fb = document.getElementById('q1-feedback');
+      fb.className = 'feedback-box';
+      fb.innerHTML = '';
+
+      const opts = document.getElementById('q1-options');
+      opts.innerHTML = '';
+      q.options.forEach(optId => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.textContent = ROCKS[optId].name;
+        btn.onclick = () => checkQ1(optId, btn, q);
+        opts.appendChild(btn);
+      });
+    }
+
+    function checkQ1(selectedId, btn, q) {
+      const fb = document.getElementById('q1-feedback');
+      if (selectedId === q.rockId) {
+        btn.classList.add('correct');
+        disableButtons('#q1-options .option-btn');
+        state.score += 15;
+        updateHUD();
+
+        const isLast = state.q1Index === Q1_QUESTIONS.length - 1;
+        if (isLast) state.completedStages.add(1);
+        updateHUD();
+
+        fb.className = 'feedback-box success show';
+        fb.innerHTML = `
+          <div>
+            <div>🎉 Harika iş Dedektif! Doğru cevap: <strong>${ROCKS[q.rockId].name}</strong> (+15 Puan)</div>
+            <button class="btn-primary btn-next" onclick="${isLast ? 'goToStage(2)' : 'nextQ1()'}">
+              ${isLast ? '2. Göreve Geç ➡️' : 'Sonraki Kayaç ➡️'}
+            </button>
+          </div>`;
+      } else {
+        btn.classList.add('wrong-shake');
+        setTimeout(() => btn.classList.remove('wrong-shake'), 400);
+        fb.className = 'feedback-box hint show';
+        fb.innerHTML = `<span>💡 ${q.hint} Tekrar dene!</span>`;
+      }
+    }
+
+    function nextQ1() {
+      state.q1Index++;
+      renderQ1();
+    }
+
+    // GÖREV 2: Özellik Avcısı
+    function renderQ2() {
+      const q = Q2_QUESTIONS[state.q2Index];
+      document.getElementById('q2-num').textContent = state.q2Index + 1;
+      document.getElementById('q2-clue').textContent = q.clue;
+
+      const fb = document.getElementById('q2-feedback');
+      fb.className = 'feedback-box';
+      fb.innerHTML = '';
+
+      const opts = document.getElementById('q2-options');
+      opts.innerHTML = '';
+      q.options.forEach(optId => {
+        const rock = ROCKS[optId];
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.innerHTML = `<div class="rock-svg-box" style="width:76px; height:64px; margin:0;">${rock.svg}</div><span>${rock.name}</span>`;
+        btn.onclick = () => checkQ2(optId, btn, q);
+        opts.appendChild(btn);
+      });
+    }
+
+    function checkQ2(selectedId, btn, q) {
+      const fb = document.getElementById('q2-feedback');
+      if (selectedId === q.answer) {
+        btn.classList.add('correct');
+        disableButtons('#q2-options .option-btn');
+        state.score += 15;
+
+        const isLast = state.q2Index === Q2_QUESTIONS.length - 1;
+        if (isLast) state.completedStages.add(2);
+        updateHUD();
+
+        fb.className = 'feedback-box success show';
+        fb.innerHTML = `
+          <div>
+            <div>🕵️‍♂️ Tam isabet! İpucundaki kayaç <strong>${ROCKS[q.answer].name}</strong> idi. (+15 Puan)</div>
+            <button class="btn-primary btn-next" onclick="${isLast ? 'goToStage(3)' : 'nextQ2()'}">
+              ${isLast ? '3. Göreve Geç ➡️' : 'Sonraki İpucu ➡️'}
+            </button>
+          </div>`;
+      } else {
+        btn.classList.add('wrong-shake');
+        setTimeout(() => btn.classList.remove('wrong-shake'), 400);
+        fb.className = 'feedback-box hint show';
+        fb.innerHTML = `<span>💡 ${q.hint} Tekrar dene!</span>`;
+      }
+    }
+
+    function nextQ2() {
+      state.q2Index++;
+      renderQ2();
+    }
+
+    // GÖREV 3: Nerede Kullanılır? (Eşleştirme)
+    function renderQ3() {
+      state.q3SelectedRock = null;
+      state.q3MatchedCount = 0;
+      document.getElementById('q3-matched').textContent = '0';
+
+      const rocksCol = document.getElementById('q3-rocks');
+      const usesCol = document.getElementById('q3-uses');
+      rocksCol.innerHTML = '';
+      usesCol.innerHTML = '';
+
+      Q3_PAIRS.forEach(item => {
+        const rCard = document.createElement('div');
+        rCard.className = 'match-card';
+        rCard.id = `m-rock-${item.id}`;
+        rCard.innerHTML = `<div class="rock-svg-box" style="width:54px; height:46px; margin:0;">${ROCKS[item.id].svg}</div><span>${item.rockName}</span>`;
+        rCard.onclick = () => selectMatchRock(item.id);
+        rocksCol.appendChild(rCard);
+      });
+
+      const shuffledUses = [Q3_PAIRS[2], Q3_PAIRS[0], Q3_PAIRS[3], Q3_PAIRS[1]];
+      shuffledUses.forEach(item => {
+        const uCard = document.createElement('div');
+        uCard.className = 'match-card';
+        uCard.id = `m-use-${item.id}`;
+        uCard.textContent = item.useText;
+        uCard.onclick = () => selectMatchUse(item.id);
+        usesCol.appendChild(uCard);
+      });
+    }
+
+    function selectMatchRock(rockId) {
+      const card = document.getElementById(`m-rock-${rockId}`);
+      if (card.classList.contains('matched')) return;
+
+      document.querySelectorAll('#q3-rocks .match-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      state.q3SelectedRock = rockId;
+
+      const fb = document.getElementById('q3-feedback');
+      fb.className = 'feedback-box hint show';
+      fb.innerHTML = `<span>👉 Şimdi sağ taraftan <strong>${ROCKS[rockId].name}</strong> kayacının kullanım alanına dokun!</span>`;
+    }
+
+    function selectMatchUse(useId) {
+      const fb = document.getElementById('q3-feedback');
+      const useCard = document.getElementById(`m-use-${useId}`);
+      if (useCard.classList.contains('matched')) return;
+
+      if (!state.q3SelectedRock) {
+        fb.className = 'feedback-box hint show';
+        fb.innerHTML = `<span>💡 Önce sol taraftan bir kayaç seçmelisin!</span>`;
+        return;
+      }
+
+      if (state.q3SelectedRock === useId) {
+        const rockCard = document.getElementById(`m-rock-${useId}`);
+        rockCard.classList.remove('selected');
+        rockCard.classList.add('matched');
+        useCard.classList.add('matched');
+
+        state.q3SelectedRock = null;
+        state.q3MatchedCount++;
+        state.score += 15;
+        document.getElementById('q3-matched').textContent = state.q3MatchedCount;
+
+        if (state.q3MatchedCount === Q3_PAIRS.length) {
+          state.completedStages.add(3);
+          updateHUD();
+          fb.className = 'feedback-box success show';
+          fb.innerHTML = `
+            <div>
+              <div>🌟 Müthiş! Tüm kayaçları kullanım alanlarıyla doğru eşleştirdin! (+15 Puan)</div>
+              <button class="btn-primary btn-next" onclick="goToStage(4)">4. Göreve (Final Sınavı) Geç ➡️</button>
+            </div>`;
+        } else {
+          updateHUD();
+          fb.className = 'feedback-box success show';
+          fb.innerHTML = `<span>✅ Doğru eşleştirme! ${ROCKS[useId].name} kullanım alanıyla buluştu. (+15 Puan)</span>`;
+        }
+      } else {
+        const selectedName = ROCKS[state.q3SelectedRock].name;
+        fb.className = 'feedback-box hint show';
+        fb.innerHTML = `<span>🤔 Hmm, <strong>${selectedName}</strong> bu alanda pek kullanılmaz. Özelliğini düşünüp başka bir seçenek dene!</span>`;
+      }
+    }
+
+    // GÖREV 4: Kayaç Dedektifinin Sınavı (Sınıflandırma)
+    function renderQ4() {
+      const bucketsGrid = document.getElementById('q4-buckets');
+      bucketsGrid.innerHTML = '';
+      Q4_BUCKETS.forEach(b => {
+        const box = document.createElement('div');
+        box.className = 'bucket-box';
+        box.id = `bucket-${b.id}`;
+        box.onclick = () => checkQ4(b.id);
+        box.innerHTML = `
+          <div>
+            <div style="font-weight:800; font-size:1.05rem; color:#1e293b; margin-bottom:6px;">${b.title}</div>
+            <div style="font-size:0.9rem; color:#64748b; font-weight:600;">${b.desc}</div>
+          </div>
+          <div class="bucket-items" id="bucket-items-${b.id}"></div>
+        `;
+        bucketsGrid.appendChild(box);
+      });
+      loadQ4Card();
+    }
+
+    function loadQ4Card() {
+      const item = Q4_ITEMS[state.q4Index];
+      const rock = ROCKS[item.rockId];
+      document.getElementById('q4-done').textContent = state.q4Index;
+      document.getElementById('q4-svg').innerHTML = rock.svg;
+      document.getElementById('q4-rock-title').textContent = rock.name;
+    }
+
+    function checkQ4(bucketId) {
+      if (state.q4Index >= Q4_ITEMS.length) return;
+      const item = Q4_ITEMS[state.q4Index];
+      const fb = document.getElementById('q4-feedback');
+
+      if (bucketId === item.targetBucket) {
+        const rock = ROCKS[item.rockId];
+        const chip = document.createElement('span');
+        chip.className = 'mini-chip';
+        chip.textContent = `✓ ${rock.name}`;
+        document.getElementById(`bucket-items-${bucketId}`).appendChild(chip);
+
+        state.score += 20;
+        state.q4Index++;
+        document.getElementById('q4-done').textContent = state.q4Index;
+
+        if (state.q4Index >= Q4_ITEMS.length) {
+          state.completedStages.add(4);
+          updateHUD();
+          document.getElementById('q4-active-card').innerHTML = `
+            <div style="font-size:2.2rem;">🏅</div>
+            <div style="font-weight:800; font-size:1.2rem; color:#15803d;">Tüm Kayaçlar Sınıflandırıldı!</div>
+          `;
+          fb.className = 'feedback-box success show';
+          fb.innerHTML = `
+            <div>
+              <div>🎊 Tebrikler! Sınavdaki tüm kayaçları doğru gruplandırdın! (+20 Puan)</div>
+              <button class="btn-primary btn-next" onclick="goToStage(5)">🏆 Kayaç Dedektifi Rozetini Al!</button>
+            </div>`;
+        } else {
+          updateHUD();
+          fb.className = 'feedback-box success show';
+          fb.innerHTML = `<span>👏 Süper! <strong>${rock.name}</strong> doğru gruba yerleşti. (+20 Puan)</span>`;
+          loadQ4Card();
+        }
+      } else {
+        fb.className = 'feedback-box hint show';
+        fb.innerHTML = `<span>💡 ${item.hint} Tekrar dene!</span>`;
+      }
+    }
+
+    function disableButtons(selector) {
+      document.querySelectorAll(selector).forEach(b => b.disabled = true);
+    }
+
+    function restartSimulation() {
+      state = {
+        score: 0,
+        currentStage: 0,
+        inspected: new Set(['mermer']),
+        completedStages: new Set(),
+        q1Index: 0,
+        q2Index: 0,
+        q3SelectedRock: null,
+        q3MatchedCount: 0,
+        q4Index: 0
+      };
+      document.getElementById('q4-active-card').innerHTML = `
+        <div class="rock-svg-box" id="q4-svg" style="width:124px; height:104px;"></div>
+        <div id="q4-rock-title" style="font-size:1.25rem; font-weight:800; color:#1e3a8a; margin-top:4px;"></div>
+        <div style="font-size:0.9rem; color:#3b82f6; font-weight:700;">Bu kayacı aşağıdaki uygun gruba gönder 👇</div>
+      `;
+      document.getElementById('q3-feedback').className = 'feedback-box';
+      document.getElementById('q4-feedback').className = 'feedback-box';
+      init();
+      goToStage(0);
+    }
+
+    window.onload = init;
+  </script>
+</body>
+</html>
